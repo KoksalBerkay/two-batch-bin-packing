@@ -1,0 +1,585 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=28mm,top=28mm,bottom=29mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[no-math]{fontspec}
+\setmainfont[
+  BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,
+  BoldItalicFont=lmroman10-bolditalic.otf,
+  SmallCapsFont=lmromancaps10-regular.otf
+]{lmroman10-regular.otf}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={The optimal asymptotic ratio for two-batch bin packing},
+pdfauthor={Köksal Berkay Denktaş}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathcal D}
+\allowdisplaybreaks[2]
+\emergencystretch=1.5em
+
+\title[Two-batch bin packing]{The optimal asymptotic ratio for two-batch bin packing}
+\author{Köksal Berkay Denktaş}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\thanks{Preprint: \href{https://doi.org/10.5281/zenodo.25319818}{10.5281/zenodo.25319818}.}
+\date{December 2026}
+\keywords{Bin packing, online algorithms, competitive analysis, linear programming}
+\begin{document}
+
+\begin{abstract}
+I give a deterministic strategy for packing two successive batches of items
+into unit bins, without moving anything already packed. Its asymptotic
+competitive ratio is \(1.387135656\ldots\), matching the lower bound of
+Gutin, Jensen and Yeo and settling their Conjecture~1. The first batch may
+contain arbitrary sizes. The main step is to choose a single fractional
+packing that performs well for every possible valuation of the remaining
+space. A finite rank inequality prices light patterns; a splitting argument
+extends the estimate to patterns carrying almost a full unit of dual weight.
+I then round the two stages separately and choose the rounding
+precision from the first batch alone. This gives one strategy
+attaining the bound asymptotically.
+\end{abstract}
+\maketitle
+
+\section{Why two batches are different}
+A bin holds one unit. Suppose the first batch consists of six items of
+size \(0.3\). Packing three per bin is ideal if nothing else arrives. If
+six items of size \(0.7\) arrive instead, each needs a new bin. One item of
+size \(0.3\) per bin would have been ideal for that continuation and costly
+for the empty one. I want to decide which spaces to leave open
+\emph{before} learning the second batch.
+
+In the augmenting version of two-batch bin packing, the first batch is
+given in full, then packed irrevocably. The second batch is then given
+in full; its items may enter old or new bins. Each item has size in
+\((0,1]\). For an input \(L\), write \(K=\OPT(L)\) for the least number
+of bins an offline packing needs, and \(A(L)\) for the number used by a
+strategy \(A\). The asymptotic ratio is
+\[
+ R^\infty_{A,2}=\limsup_{N\to\infty}
+     \sup_{L:\,\OPT(L)=N}\frac{A(L)}{N}.
+\]
+Computational efficiency is not part of this definition.
+
+\begin{theorem}\label{main}
+There is a deterministic two-batch strategy with \(R^\infty_{A,2}=r\),
+where \(r=1+b\) and
+\begin{equation}\label{root}
+  b\left(2+\log\frac{1+b}{2b}\right)=1,\qquad
+  \frac13<b<\frac12 .
+\end{equation}
+No deterministic strategy in this model has a smaller asymptotic
+ratio.
+\end{theorem}
+The left side of \eqref{root} is strictly increasing on this interval:
+its derivative is \(1+\log((1+b)/(2b))+b/(1+b)>0\).
+Its endpoint values straddle one. With \(\sigma=(1+b)/(2b)\)
+this is precisely the equation \(\log\sigma=2\sigma-3\) in
+Gutin, Jensen and Yeo~\cite{GJY}.
+
+\paragraph{Context.}
+Gutin, Jensen and Yeo~\cite{GJY} posed this question in a 2004
+technical report. Their Theorem~1 gives the lower bound. Their
+Theorem~2 attains it when all first items have the same size, the
+reciprocal of an integer greater than two. Their Conjecture~1 asks
+whether the same ratio can be attained without that restriction.
+Dósa~\cite{Dosa} obtained \(19/12\), and Epstein~\cite{Epstein}
+gave \(3/2\) as an asymptotic upper bound and the sharp \emph{absolute}
+ratio for two batches. Balogh et al.~\cite{Balogh} review the gap and
+derive lower bounds for other numbers of batches and size restrictions.
+The same constant appears in fully dynamic bin packing with unit
+movement costs~\cite{Dynamic}, where a strategy may repack old items.
+
+I first describe what a second batch can gain from each size of hole.
+A finite program then chooses a single first packing that meets
+all of these tests. Its feasibility certificate assigns weights to
+first-batch items; the key estimate controls those weights using
+physical loads. Finally, I turn the fractional guarantee into
+one strategy for arbitrary real item sizes.
+
+\section{How to account for every continuation}
+For now the two batches each have finitely many item types. I use
+fractional counts of \emph{whole patterns}, not patterns of divisible
+items. Let \(a_i\) and \(n_i\) be the size and number of each first type.
+A first pattern \(B\) is a multiset of types with load
+\(x_B=\sum_i a_i B_i\le1\). Types may repeat without regard to \(n_i\).
+This last convention matters: I will sometimes repeat a subpattern in a
+dual constraint. The finite family \(\bb\) comprises all nonempty first
+patterns, and \(Z=\{0,1\}\cup\{x_B:B\in\bb\}\).
+
+Write \(X_B\ge0\) for the number of copies of \(B\) chosen fractionally.
+The first-stage constraints are \(\sum_B B_iX_B\ge n_i\).
+Unused item slots may be left blank. I reserve only the guaranteed room
+\(1-x_B\), even if the actual room is larger.
+
+\subsection{The cost of filling the holes}
+Let \(d\) be the demand vector of second types, and \(\D(t)\) their
+patterns fitting capacity \(t\), including the empty pattern. A vector
+\(u\ge0\) is a price list if \(u\cdot D\le1\) for all \(D\in\D(1)\).
+Define
+\[
+ f_u(t)=\max_{D\in\D(t)}u\cdot D,\qquad h_u(x)=1-f_u(1-x).
+\]
+Thus \(h_u(x)\) measures the part of an old bin's unit cost that cannot
+be recovered as price from its remaining space. For example, if
+the second types have sizes \(3/10\) and \(7/10\), the prices
+\(1/4\) and \(3/4\) form a price list. A hole of size \(6/10\)
+can hold two small items worth \(1/2\), so \(h_u(4/10)=1/2\).
+A hole of size \(7/10\) can hold the larger item, giving
+\(h_u(3/10)=1/4\).
+
+The minimum fractional number of bins after both stages is
+\begin{equation}\label{completion}
+ \max_{u\text{ a price list}}\left\{d\cdot u+\sum_B h_u(x_B)X_B\right\}.
+\end{equation}
+Indeed, use variables \(Y_{BD}\ge0\) to put \(D\in\D(1-x_B)\) in
+a slot of kind \(B\), and \(V_D\ge0\) for a new bin of pattern \(D\).
+Minimize \(\sum_D V_D\) subject to
+\[
+ \sum_{B,D}D\,Y_{BD}+\sum_D D\,V_D\ge d,\qquad
+ \sum_D Y_{BD}\le X_B\quad(B\in\bb).
+\]
+The dual maximizes \(d\cdot u-\sum_B X_Bv_B\) with \(u\) a price
+list and \(v_B\ge u\cdot D\) on the permitted pairs. Taking
+\(v_B=f_u(1-x_B)\), using finite LP duality and adding
+\(\sum_B X_B\) proves \eqref{completion}. Singleton new bins ensure
+feasibility.
+
+\subsection{A finite first-stage program}
+To avoid enumerating possible second batches, I use properties
+shared by every \(h_u\). Let \(\calH\) be the polytope of
+nondecreasing \(h:Z\to[0,1]\) such that
+\begin{equation}\label{two}
+ h(1)=1,\qquad h(z)\le2h(x)-1
+      \quad(x,z\in Z,\;z\le2x-1).
+\end{equation}
+Every \(h_u\) restricted to \(Z\) belongs to \(\calH\):
+two copies of a pattern fitting \(1-x\) fit in \(1-z\) under the displayed
+condition. In particular \(h(x)\ge1/2\) for \(x\ge1/2\).
+
+Let \(Q\) be an arbitrary exact integer packing of the first batch in
+nonempty bins and use \(x_C\) for a bin's load. The program is to find
+\(X_B\ge0\) satisfying the first-stage constraints and
+\begin{equation}\label{robust}
+ \sum_B h(x_B)X_B\ \le\ \sum_{C\in Q}\bigl(b+h(x_C)\bigr)
+   \qquad(h\in\calH,\ \text{every }Q).
+\end{equation}
+The program contains no unknown second items. There are finitely many
+\(Q\), and testing the vertices of \(\calH\) suffices by linearity.
+The constant function \(h=1\) gives \(\sum_B X_B\le r\OPT(\text{first})\).
+
+If \eqref{robust} holds, consider any offline optimum in \(K\) bins.
+Delete its second items to obtain \(Q\), discarding any empty bins.
+For an upper estimate add those empty bins back on the right of
+\eqref{robust}: every added term is nonnegative. For each price list,
+the second items in such an original bin have price at most
+\(1-h_u(x_C)\). Consequently
+\[
+ d\cdot u+\sum_B h_u(x_B)X_B
+ \le\sum_{C=1}^K\{1-h_u(x_C)+b+h_u(x_C)\}=rK.
+\]
+By \eqref{completion}, this is a fractional guarantee against every
+continuation. It remains to show that one \(X\) satisfies all the tests.
+
+\section{The certificate that rules out infeasibility}
+Index the finite constraints in \eqref{robust} by \(j\), with valuation
+\(h_j\) and packing \(Q_j\). Write \(p_j\ge0\), \(\sum_j p_j=1\),
+for an arbitrary mixture of tests and set
+\(H(x)=\sum_j p_jh_j(x)\). Write \(W(B)=\sum_i w_i B_i\)
+for nonnegative weights on the first types.
+By Farkas' lemma, it suffices to prove
+\begin{equation}\label{certificate}
+ \begin{split}
+ W(B)\le H(x_B)\quad\text{for all }B\in\bb
+ \quad\Longrightarrow\quad
+ \sum_i n_i w_i \le
+   \sum_j p_j\sum_{C\in Q_j}\bigl(b+h_j(x_C)\bigr).
+ \end{split}
+\end{equation}
+Indeed, if the program is infeasible, Farkas' lemma gives weights
+\(w_i\ge0\) on the lower bounds and \(\lambda_j\ge0\) on the
+upper bounds. With \(D_j=\sum_{C\in Q_j}(b+h_j(x_C))\), they satisfy
+\[
+ \sum_i B_iw_i\le\sum_j\lambda_jh_j(x_B)\quad(B\in\bb),
+ \qquad \sum_i n_iw_i>\sum_j\lambda_jD_j .
+\]
+The first inequalities give a nonpositive coefficient for every
+nonnegative variable \(X_B\) when the weighted upper bounds are
+subtracted from the weighted lower bounds. If \(\lambda_j=0\)
+for every \(j\), applying those inequalities to singleton patterns
+gives \(w_i=0\) for every \(i\), which contradicts the strict
+inequality. Otherwise divide both families of weights by
+\(\sum_j\lambda_j\) and write \(p_j\) for the normalized upper-bound
+weights. This gives a violation of \eqref{certificate}.
+I now assume its left side and use \(\EE\) for the mean with
+weights \(p_j\).
+
+\subsection{The rank calculation}
+For each test form a coefficient
+\[
+ R_j=\min_{\substack{z\in Z\\ H(z)>0}}
+    \left\{ r h_j(z)+\frac{b(1-h_j(z))}{\min\{1/2,H(z)\}}\right\}.
+\]
+The candidate \(z=1\) ensures that the minimum exists and is at most \(r\).
+The truncation at \(1/2\) comes from repetition: two copies of any
+pattern with load at most \(1/2\) must together have weight at most one.
+
+\begin{lemma}\label{rank}
+For every such mixture, \(\EE R_j\ge1\).
+\end{lemma}
+\begin{proof}
+Choose a minimizing \(z_j\) for each test, sort the indices by
+nondecreasing \(z_j\) and break ties arbitrarily. Put
+\[
+ q_j=h_j(z_j),\qquad m=\sum_j p_jq_j,\qquad
+ \Delta_j=p_j(1-q_j),\qquad t_j=m+\sum_{i<j}\Delta_i .
+\]
+For \(i\ge j\), monotonicity gives \(h_i(z_j)\le h_i(z_i)\).
+For \(i<j\) use the bound one. It follows that
+\[
+ 0<H(z_j)\le\sum_{i<j}p_i+\sum_{i\ge j}p_i q_i=t_j.
+\]
+At the first index this proves \(m>0\). The consecutive intervals of
+lengths \(\Delta_j\) fill \([m,1]\), since the total length is
+\(1-m\). On the interval starting at \(t_j\), its length times
+\(1/\min\{1/2,t_j\}\) bounds the integral over that interval.
+The integrand equals \(1/s\) before \(1/2\) and \(2\) thereafter.
+Summing gives
+\[
+ \EE R_j\ge r m+
+    b\sum_j\frac{\Delta_j}{\min\{1/2,t_j\}}
+ \ge r m+b\int_m^1\frac{ds}{\min\{1/2,s\}}.
+\]
+For \(m\ge1/2\) the last expression equals \(r m+2b(1-m)\),
+which is at least \((1+3b)/2\ge1\).
+For \(0<m\le1/2\) it equals \(r m+b(1+\log(1/(2m)))\).
+Its derivative is \(r-b/m\), changing sign at \(m=b/r\).
+The minimum is \(b(2+\log(r/(2b)))=1\) by \eqref{root}.
+\end{proof}
+
+Set \(\rho_j=R_j/\EE R_j\). These coefficients are nonnegative,
+\(\rho_j\le R_j\), and \(\EE\rho_j=1\).
+The main task now is to bound the scaled weight of a \emph{single} bin,
+even though the packing \(Q_j\) can be different for every test.
+
+\subsection{The split that handles a heavy pattern}
+Call type \(i\) exceptional if \(w_i>1-b\). I treat exceptional items
+separately. For any feasible pattern \(B\), \(W(B)\le1\). If a
+subpattern \(D\) fits next to another copy of \(B\), then
+\begin{equation}\label{repeat}
+ x_D\le 1-x_B \quad\Longrightarrow\quad W(D)\le1-W(B).
+\end{equation}
+This holds by applying the weight constraint to the multiset union;
+the demand vector does not restrict repetition in a pattern.
+
+\begin{lemma}\label{split}
+Suppose \(B\) has no exceptional item, \(x=x_B>1/2\) and
+\(W=W(B)>1-b/2\). It splits into two parts, each of load at most \(2x-1\).
+\end{lemma}
+\begin{proof}
+Write \(y=1-x\); the case \(y=0\) allows one empty part.
+For \(y>0\) I need a subpattern with load in \([y,1-2y]\),
+since the rest will also have load at most \(1-2y\).
+
+If an item has size at least \(y\), try it alone. If its size exceeds
+\(1-2y\), the rest has load less than \(y\). By \eqref{repeat} its weight
+is at most \(1-W\), whereas the chosen item has weight at most \(1-b\).
+Then \(W\le(1-b)+(1-W)\), a contradiction.
+
+Otherwise list the items in any order and stop at the first prefix of
+load at least \(y\). If this prefix has load above \(1-2y\), its complement has load
+less than \((1-y)-(1-2y)=y\). The last item is smaller than \(y\)
+by assumption, and the prefix before that item has load below \(y\)
+by the stopping rule. Each of the three pieces therefore fits
+beside another copy of \(B\). Applying \eqref{repeat} to all
+three gives \(W\le3(1-W)\), contradicting \(W>1-b/2\ge3/4\).
+The desired split follows in either case.
+\end{proof}
+
+\begin{lemma}\label{light}
+For every test \(j\) and every pattern \(B\) without exceptional items,
+\[
+   \rho_j W(B)\le b+h_j(x_B).
+\]
+\end{lemma}
+\begin{proof}
+Write \(x=x_B,\ W=W(B),\ q=h_j(x)\). Zero weight is immediate.
+If \(0<W\le1/2\), use \(z=x\) in the minimum defining \(R_j\).
+Since \(H(x)\ge W\), the result follows from
+\[
+ \rho_j W\le r q W+b(1-q)\le r q+b(1-q)=b+q.
+\]
+If \(W>1/2\), then \(x>1/2\) by repetition, hence \(q\ge1/2\)
+by \eqref{two}. For \(W\le1-b/2\) use \(z=x\) again:
+\[
+ \rho_j W\le (1-b/2)\{r q+2b(1-q)\}\le b+q.
+\]
+For clarity, the difference between the right side and the middle
+expression is \(b\{(3b-1)/4+(3-b)(q-1/2)/2\}\ge0\).
+
+Finally let \(W>1-b/2\). In Lemma~\ref{split} choose the part with
+larger \emph{weight}, and denote its load by \(z\).
+Then \(H(z)\ge W/2>0\) and \(q'=h_j(z)\le2q-1\).
+Applying the coefficient bound at \(z\), with \(W\le1\), gives
+\[
+ \rho_j W
+ \le r q'+2b(1-q')
+ \le r(2q-1)+4b(1-q)
+ \le b+q.
+\]
+Here \(r-2b=1-b\ge0\); the final slack is
+\((1-2b)(1-q)\ge0\).
+\end{proof}
+
+\subsection{Exceptional items and the conclusion of the certificate}
+A pattern cannot contain two exceptional items, since \(1-b\ge1/2\).
+Assign to type \(i\) in test \(j\) the auxiliary charge
+\[
+ c_{ij}=\begin{cases}
+  \rho_jw_i,& w_i\le1-b,\\
+  h_j(a_i)+b-\rho_j(1-w_i),&w_i>1-b.
+ \end{cases}
+\]
+These are accounting quantities; they need not be nonnegative.
+For an ordinary type \(\EE c_{ij}=w_i\). For an exceptional type, the
+singleton constraint gives \(H(a_i)\ge w_i>1-b\), whence
+\[
+ \EE c_{ij}=w_i+H(a_i)+b-1\ge w_i.
+\]
+In each bin of \(Q_j\) the total charge is at most \(b+h_j(x_C)\).
+Lemma~\ref{light} covers bins without exceptions. In a bin with exceptional
+item \(i\), the other weights sum to at most \(1-w_i\), cancelling the
+subtracted term; use \(h_j(a_i)\le h_j(x_C)\).
+Summing charges in the exact packing \(Q_j\) counts each type precisely
+\(n_i\) times. Averaging proves \eqref{certificate}. This proves
+feasibility of \eqref{robust} and the promised fractional bound.
+
+\section{Turning the fractional plan into a single strategy}
+The pattern argument alone does not give an integral algorithm. In
+particular, the number of different sizes in an input is not bounded.
+I give the details to make clear that the first batch never has to be
+regrouped after the second arrives.
+
+\subsection{Rounding the input, one batch at a time}
+Fix an integer \(k\ge2\) and put \(\eps=1/k\). On receipt of a batch,
+perform these operations on that batch alone.
+\begin{enumerate}
+\item Sort its \(N\) items larger than \(\eps^2\) by nonincreasing size.
+If \(N>0\), make consecutive groups of \(g=\lceil\eps^4N\rceil\)
+items; the last may be shorter. Put the first group in separate bins,
+one per item, outside the reduced instance. In every other group increase
+all sizes to the maximum in that group.
+\item Let \(T\) be the total size of the remaining items, each of size
+at most \(\eps^2\). Reserve \(\lceil T/(\eps-\eps^2)\rceil\)
+bundles of size \(\eps\). Fill them in order, closing a bundle when the
+next item would make its size exceed \(\eps\). Every bundle closed this
+way has load above \(\eps-\eps^2\), so the reserved number suffices.
+Unused space is harmless. The items of a bundle travel together.
+\end{enumerate}
+There are at most \(k^4+1\) reduced types per batch, since
+\(g\ge\eps^4N\) when \(N>0\). Every reduced size is at least \(\eps^2\). Across both batches at most \(\eps^2K+2\)
+separate bins are used in step 1, since the total number of items
+larger than \(\eps^2\) is at most \(K/\eps^2\).
+
+Let \(K'\) be the joint offline optimum for the reduced instance.
+I claim
+\begin{equation}\label{grouping}
+ K'\le(1+12\eps)K+4.
+\end{equation}
+Consider one batch at a time. In a joint optimal packing give that
+batch a list of \(K\) capacities, one per bin, by reserving the first
+load for the first batch and everything left for the second batch.
+The rounded items of each retained large group fit injectively into the
+original slots of the preceding group. Different groups use disjoint
+slots. After this shift at least \(T\) capacity remains for the bundles
+of this batch, where \(T\le K\) is as in step~2.
+
+The new bundle mass is at most
+\(T/(1-\eps)+\eps\le T+2\eps K+\eps\).
+Adjoin \(d=\lceil6\eps K+1\rceil\) extra bins for this batch.
+If the bundles did not all fit, the remaining space in each of the
+\(K+d\) holes would be less than \(\eps\). The packed bundle mass
+would then exceed \(T+d-\eps(K+d)\), which is at least
+\(T+2\eps K+\eps\) because
+\[
+  (1-\eps)d \ge 3\eps K+\eps.
+\]
+This exceeds or equals the mass of all bundles, a contradiction. Applying this independently to both batches
+costs at most \(2d\le12\eps K+4\) new bins. This proves
+\eqref{grouping} without changing anything about the online decisions.
+\subsection{Rounding the plan}
+A bound on the number of patterns of either reduced batch, including
+the empty one, is
+\(P_k=(k^4+2)^{k^2}\): list the at most \(k^2\) items, padding
+unused positions with a blank symbol.
+For exact implementability choose a rational \(b_k\) with
+\(b\le b_k<\min\{1/2,b+\eps/10\}\). Such approximations can be obtained by
+enclosing the strictly increasing expression in \eqref{root} at
+rational endpoints using the convergent logarithm series.
+Replacing \(b\) by \(b_k\) on the right of \eqref{robust}
+only relaxes it. All remaining coefficients of the program are rational:
+the item sizes determine which patterns and comparisons are feasible,
+and \eqref{two} defines a rational polytope on that finite index set.
+For rational inputs this gives an ordinary finite algorithm.
+As usual, for real sizes the decisions use exact comparisons of sums.
+
+Enumerate the reduced first patterns, exact packings and vertices.
+Take a feasible rational solution of the relaxed program by a fixed
+deterministic rule and open \(\lceil X_B\rceil\) bins of each kind.
+Fill the reserved first slots, omitting excess copies. Even omitted
+slots can be treated as occupied in the analysis. This costs at most
+\(P_k\) bins beyond the fractional first count.
+
+On receipt of the reduced second batch, solve the completion program
+using the original fractional \(X\). Round every \(V_D\) and \(Y_{BD}\)
+up to an integer. The former add at most \(P_k\) new bins beyond
+the fractional cost. For each kind \(B\), assign the rounded \(Y_{BD}\)
+patterns to the \(\lceil X_B\rceil\) available bins. Since
+\(\sum_D Y_{BD}\le X_B\), the number in excess is at most \(P_k\)
+for that kind. Put each excess pattern in its own new bin.
+This adds at most \(P_k^2\) further bins in total. Unused second
+slots can be ignored. Nothing previously packed has moved.
+
+The proof of \eqref{completion} with \(b_k\) now gives the bound
+\begin{align}
+ A_k(L)&\le (1+b_k)K'+P_k^2+2P_k+\eps^2K+2 \notag\\
+       &\le (r+20\eps)K+M_k,\qquad
+          M_k=P_k^2+2P_k+8 .\label{finite}
+\end{align}
+Here I used \eqref{grouping}, \(1+b_k<3/2\),
+\(1+b_k\le r+\eps/10\) and \(\eps\le1/2\).
+The estimate is intentionally generous; its additive term depends
+only on the precision parameter.
+
+\subsection{Choosing the precision from the first batch}
+For a single strategy, the target is that for every \(\delta>0\)
+there be one threshold \(K_\delta\) such that
+\(A(L)\le(r+\delta)\OPT(L)\) for all pairs of batches with
+\(\OPT(L)\ge K_\delta\). The parameter \(k\) must be chosen
+before seeing the second batch. A large first batch lets us use
+finer rounding. When the first batch fits in a bounded number
+of bins, completing the second batch separately will suffice.
+
+Let \(J\) be the optimum for the first batch alone, obtainable
+by finite enumeration. Choose \(k\) minimizing
+\[
+    \phi(k,J)=\frac{20}{k}+\frac{M_k}{J+1}
+       \qquad(2\le k\le J+2,\ k\text{ integral}),
+\]
+breaking ties by the smaller index. This decision needs no information
+about the future. At the second stage allow the cheaper of the
+prescribed completion and an optimal packing of the second batch in
+fresh bins.
+
+Since \(K\ge J\), the error beyond \(rK\) in \eqref{finite}
+is at most \(\phi(k,J)(K+1)\). Fix \(\delta>0\). Choose
+\(k_0\) with \(20/k_0<\delta/4\), then choose \(J_0\) so that for
+\(J\ge J_0\) the index \(k_0\) is available and
+\(M_{k_0}/(J+1)<\delta/4\). The minimizing score is below
+\(\delta/2\), so for \(K\ge1\) its error is at most \(\delta K\).
+
+For \(J<J_0\), the strategy uses a bounded number of bins on
+the first batch. Indeed, apply \eqref{finite} to the empty
+continuation, with \(K=J\) and \(2\le k\le J+2\); the first
+batch already occupies all bins that must remain open. Packing
+the second batch separately uses at most \(K\) additional bins.
+Thus the total is at most \(K+B_\delta\) for some constant
+\(B_\delta\) independent of both batches in this range. Taking
+\(K_\delta\) large enough for \(K+B_\delta\le(r+\delta)K\)
+proves the required uniform bound. The strategy uses finite enumeration
+and exact comparisons.
+\section{Why the constant cannot be lowered}
+For completeness I give a finite-mesh version of the obstruction of
+Gutin, Jensen and Yeo~\cite{GJY}. Suppose a strategy has asymptotic
+ratio below \(r\). Choose \(s>1\) strictly between that ratio and \(r\).
+On all sufficiently large optima its cost is at most \(s\) times optimum.
+
+Set \(a=b/r\). Choose an odd integer \(m=2k+1\) large enough that
+\(s(a+2/m)<b\), possible since \(sa<b\). Let
+\(\ell=\lceil am\rceil\); then \(1\le\ell\le k\), as \(a\le1/3\).
+Present \(nm\) identical items of size \(1/m\), taking \(n\)
+a sufficiently large multiple of every integer through \(m\).
+
+Write \(S\) for the list of first loads, and \(T(t)\) for the number
+strictly above \(t\). The empty continuation has optimum \(n\), so
+\(|S|\le sn\). For each \(1\le j\le k\), give \(nm/j\) items of
+size \(1-j/m>1/2\) in the second batch. The optimum is \(nm/j\):
+pair each new item with \(j\) old ones and all bins are full.
+No two new items can share a bin, and none can use any of the
+\(T(j/m)\) old bins above threshold. Hence
+\begin{equation}\label{obstruction}
+   (j/m)T(j/m)\le(s-1)n\le bn .
+\end{equation}
+
+The capped volume \(C(t)=\sum_{x\in S}\min\{x,t\}\) satisfies
+\(C(u)-C(t)\le(u-t)T(t)\) for \(u\ge t\). Its initial contribution is
+\[
+ C((\ell+1)/m)\le ((\ell+1)/m)\, sn < bn .
+\]
+For \(j=\ell+1,\ldots,k\) the step from \(j/m\) to \((j+1)/m\)
+adds at most \(bn/j\) by \eqref{obstruction}. The final step from
+\((k+1)/m\) to one has width \(k/m\), contributing at most \(bn\)
+by monotonicity of \(T\) and \eqref{obstruction} at \(j=k\).
+Using \(1/j\le\log j-\log(j-1)\) on the middle steps gives
+\[
+  n\le C(1)
+   < bn\bigl(2+\log(k/\ell)\bigr)
+   \le bn\left(2+\log\frac{r}{2b}\right)=n.
+\]
+The last comparison uses \(\ell\ge am\) and \(k<m/2\).
+The contradiction proves the lower bound and completes
+Theorem~\ref{main}.
+\section*{Verification and scope}
+The accompanying Lean~4.36.0 project proves
+\texttt{TwoBatch.optimal\_two\_batch} for finite lists of arbitrary real
+sizes in \((0,1]\). A first plan fixes the reservation in every old bin.
+Actual first loads are bounded by these reservations, so a packing
+witness chosen at this stage works unchanged for every subsequent
+completion. Conversely, an ordinary strategy can reserve its exact
+first loads. The benchmark in the final statement is a minimum joint
+packing, and the threshold for each tolerance is uniform over both
+lists. The proof covers both bounds, including the finite mesh in the
+lower bound. It uses the exact constant in the existence argument;
+the rational implementation above is a separate observation.
+The axiom report lists only propositional extensionality, classical
+choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{GJY} G.~Gutin, T.~Jensen and A.~Yeo.
+\href{https://doi.org/10.1016/j.disopt.2004.11.001}{Batched bin packing}.
+\emph{Discrete Optimization} 2(1), 71--82 (2005).
+\href{https://optimization-online.org/wp-content/uploads/2004/02/826.pdf}{Technical report DCS-TR-04-03}, February 2004, especially Conjecture~1.
+
+\bibitem{Dosa} G.~Dósa.
+\href{https://doi.org/10.1007/s10951-015-0431-3}{Batched bin packing revisited}.
+\emph{Journal of Scheduling} 20, 199--209 (2017).
+Published online 2 June 2015.
+
+\bibitem{Epstein} L.~Epstein.
+\href{https://doi.org/10.1016/j.orl.2016.02.006}{More on batched bin packing}.
+\emph{Operations Research Letters} 44(2), 273--277 (2016).
+
+\bibitem{Balogh} J.~Balogh, J.~Békési, G.~Dósa, L.~Epstein and A.~Levin.
+\href{https://doi.org/10.1007/s10878-021-00797-z}{Lower bounds for batched bin packing}.
+\emph{Journal of Combinatorial Optimization} 43, 613--629 (2022).
+Published online 23 August 2021.
+
+\bibitem{Dynamic} B.~Feldkord, M.~Feldotto, A.~Gupta, G.~Guruganesh,
+A.~Kumar, S.~Riechers and D.~Wajc.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2018.51}{Fully-dynamic bin packing with little repacking}.
+\emph{ICALP 2018}, LIPIcs 107, 51:1--51:24 (2018).
+\end{thebibliography}
+
+\section*{AI Usage Declaration}
+I used GPT-6.3 Astra for the literature search, development and checking
+of the proof argument, Lean formalization, and preparation of the
+manuscript. The mathematical argument and text were substantially
+AI-generated. No independent peer review is claimed.
+\end{document}
+

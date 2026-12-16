@@ -1,0 +1,14 @@
+.lake/
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.toc
+.DS_Store
+
+AGENTS.md
+LITERATURE.md
+RESEARCH.md
+REVIEW.md
+SOURCES.md

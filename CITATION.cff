@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+license: CC-BY-4.0
+message: "If you use this work, please cite the accompanying research manuscript."
+title: "The optimal asymptotic ratio for two-batch bin packing"
+type: software
+authors:
+  - family-names: "Denktaş"
+    given-names: "Köksal Berkay"
+    orcid: "https://orcid.org/0009-0008-9261-1007"
+version: "1.0.0"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.25319818"
+repository-code: "https://github.com/KoksalBerkay/two-batch-bin-packing"
+preferred-citation:
+  type: unpublished
+  title: "The optimal asymptotic ratio for two-batch bin packing"
+  authors:
+    - family-names: "Denktaş"
+      given-names: "Köksal Berkay"
+      orcid: "https://orcid.org/0009-0008-9261-1007"
+  year: 2026
+  doi: "10.5281/zenodo.25319818"

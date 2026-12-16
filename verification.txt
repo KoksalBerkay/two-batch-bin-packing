@@ -1,0 +1,61 @@
+Verification on 17 December 2026
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Command: bash check.sh
+Lake build completed successfully.
+def TwoBatch.Valid : List ℝ → Prop :=
+fun L => ∀ x ∈ L, 0 < x ∧ x ≤ 1
+def TwoBatch.Room : List ℝ → Prop :=
+fun S => ∀ x ∈ S, 0 ≤ x ∧ x ≤ 1
+def TwoBatch.holes : List ℝ → List ℝ :=
+fun S => List.map (fun x => 1 - x) S
+def TwoBatch.Competitive : TwoBatch.Strategy → ℝ → Prop :=
+fun F r =>
+  ∀ (δ : ℝ),
+    0 < δ →
+      ∃ t,
+        ∀ (L N : List ℝ),
+          TwoBatch.Valid L →
+            TwoBatch.Valid N → ∀ (K : ℕ), t ≤ K → TwoBatch.Optimum L N K → TwoBatch.Extends (F.plan L) N ((r + δ) * ↑K)
+def TwoBatch.Optimum : List ℝ → List ℝ → ℕ → Prop :=
+fun L N K => TwoBatch.Joint L N K ∧ ∀ (J : ℕ), TwoBatch.Joint L N J → K ≤ J
+structure TwoBatch.Strategy : Type
+number of parameters: 0
+fields:
+  TwoBatch.Strategy.plan : List ℝ → List ℝ
+  TwoBatch.Strategy.sound : ∀ (L : List ℝ),
+      TwoBatch.Valid L → TwoBatch.Room (self.plan L) ∧ TwoBatch.Packs L (self.plan L)
+constructor:
+  TwoBatch.Strategy.mk (plan : List ℝ → List ℝ)
+    (sound : ∀ (L : List ℝ), TwoBatch.Valid L → TwoBatch.Room (plan L) ∧ TwoBatch.Packs L (plan L)) : TwoBatch.Strategy
+def TwoBatch.Joint : List ℝ → List ℝ → ℕ → Prop :=
+fun L N K => ∃ S, TwoBatch.Room S ∧ TwoBatch.Packs L S ∧ TwoBatch.Packs N (TwoBatch.holes S) ∧ S.length = K
+def TwoBatch.Packs : List ℝ → List ℝ → Prop :=
+fun L S => ∃ Q, Q.flatten.Perm L ∧ List.Forall₂ (fun s B => B.sum ≤ s) S Q
+def TwoBatch.Extends : List ℝ → List ℝ → ℝ → Prop :=
+fun S N K => ∃ d, TwoBatch.Packs N (TwoBatch.holes S ++ List.replicate d 1) ∧ ↑S.length + ↑d ≤ K
+structure TwoBatch.Critical (b : ℝ) : Prop
+number of parameters: 1
+fields:
+  TwoBatch.Critical.lo : 1 / 3 ≤ b
+  TwoBatch.Critical.hi : b ≤ 1 / 2
+  TwoBatch.Critical.eq : b * (2 + Real.log ((1 + b) / (2 * b))) = 1
+constructor:
+  TwoBatch.Critical.mk {b : ℝ} (lo : 1 / 3 ≤ b) (hi : b ≤ 1 / 2) (eq : b * (2 + Real.log ((1 + b) / (2 * b))) = 1) :
+    TwoBatch.Critical b
+TwoBatch.optimal_two_batch :
+  ∃ b,
+    TwoBatch.Critical b ∧
+      (∃ F, TwoBatch.Competitive F (1 + b)) ∧ ∀ (G : TwoBatch.Strategy) (r : ℝ), TwoBatch.Competitive G r → 1 + b ≤ r
+'TwoBatch.rank_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.dual_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.robust_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.fractional_two_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.integral_two_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.finite_type_two_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.reduce_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.uniform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.asymptotic_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.asymptotic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBatch.optimal_two_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+All audited theorems use only the three standard axioms.
